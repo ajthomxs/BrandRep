@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BrandRep.io — Technical Specification (V1)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --bg2: #F3F2EE;
+    --bg3: #ECEAE4;
+    --surface: #FFFFFF;
+    --border: #E0DDD5;
+    --border-dark: #C8C4BA;
+    --text-primary: #1A1916;
+    --text-secondary: #5C5A54;
+    --text-muted: #9B9890;
+    --accent: #1A6B3C;
+    --accent-bg: #EBF5EE;
+    --accent-border: #A8D4B8;
+    --blue: #1A3F6B;
+    --blue-bg: #EBF0F5;
+    --blue-border: #A8BDD4;
+    --orange: #7A3B10;
+    --orange-bg: #F5EDE8;
+    --orange-border: #D4A898;
+    --red: #6B1A1A;
+    --red-bg: #F5EBEB;
+    --red-border: #D4A8A8;
+    --purple: #3B1A6B;
+    --purple-bg: #EEEAF5;
+    --purple-border: #B8A8D4;
+    --code-bg: #1E1E1E;
+    --code-text: #D4D0C8;
+    --code-green: #6A9955;
+    --code-blue: #569CD6;
+    --code-yellow: #DCDCAA;
+    --code-orange: #CE9178;
+    --code-purple: #C586C0;
+    --code-white: #D4D0C8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  /* HEADER */
+  .site-header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 54px;
+  }
+  .logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600; font-size: 13px;
+    color: var(--text-primary);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-badge {
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-size: 10px; font-weight: 500;
+    padding: 2px 7px; border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .header-right {
+    display: flex; align-items: center; gap: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+  }
+  .header-right .sep { color: var(--border-dark); }
+
+  /* HERO */
+  .hero {
+    background: var(--surface);
+    border-bottom: 2px solid var(--text-primary);
+    padding: 48px 40px 40px;
+  }
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600; font-size: 28px;
+    letter-spacing: -0.02em; color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .hero-sub {
+    font-size: 14px; color: var(--text-secondary);
+    max-width: 580px; margin-bottom: 32px;
+  }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .meta-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 4px; padding: 5px 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--text-secondary);
+  }
+  .meta-chip strong { color: var(--text-primary); font-weight: 500; }
+
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: 240px 1fr; }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    padding: 24px 0;
+    position: sticky; top: 54px;
+    height: calc(100vh - 54px);
+    overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 2px; }
+  .nav-group { margin-bottom: 4px; }
+  .nav-group-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted); padding: 10px 20px 4px;
+  }
+  .nav-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 20px; font-size: 12.5px;
+    color: var(--text-secondary);
+    text-decoration: none; transition: all 0.12s;
+    border-right: 2px solid transparent;
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+  .nav-link:hover { color: var(--text-primary); background: var(--bg2); }
+  .nav-link.active { color: var(--accent); border-right-color: var(--accent); background: var(--accent-bg); }
+  .nav-link .idx {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; color: var(--text-muted); min-width: 20px;
+  }
+
+  /* MAIN */
+  .main { padding: 40px 52px; max-width: 920px; }
+
+  /* SECTIONS */
+  .section { margin-bottom: 64px; scroll-margin-top: 70px; }
+  .section-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 6px;
+  }
+  .section h2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600; font-size: 20px;
+    color: var(--text-primary); margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .section-desc { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 24px; max-width: 560px; }
+
+  hr.div { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  /* SUBSECTION */
+  .subsection { margin-bottom: 32px; }
+  .subsection-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500; font-size: 13px; color: var(--text-primary);
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .card-head {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-body { padding: 14px 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+  .card-body p { margin-bottom: 6px; }
+  .card-body p:last-child { margin-bottom: 0; }
+
+  /* CODE BLOCKS */
+  .code-wrap {
+    background: var(--code-bg);
+    border-radius: 6px; margin-bottom: 16px;
+    overflow: hidden; border: 1px solid #333;
+  }
+  .code-bar {
+    background: #2D2D2D;
+    border-bottom: 1px solid #444;
+    padding: 7px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .code-filename {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: #888; letter-spacing: 0.03em;
+  }
+  .code-lang {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; color: #555; text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  pre {
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; line-height: 1.7;
+    color: var(--code-text);
+  }
+  pre::-webkit-scrollbar { height: 4px; }
+  pre::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+  .kw { color: var(--code-blue); }
+  .str { color: var(--code-orange); }
+  .cmt { color: var(--code-green); }
+  .fn { color: var(--code-yellow); }
+  .typ { color: var(--code-purple); }
+  .num { color: #B5CEA8; }
+  .key { color: #9CDCFE; }
+
+  /* DB TABLE */
+  .db-table {
+    width: 100%; border-collapse: collapse;
+    border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden;
+    font-size: 12.5px;
+  }
+  .db-table th {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px; text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .db-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+  .db-table tr:last-child td { border-bottom: none; }
+  .db-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; color: var(--blue);
+    white-space: nowrap;
+  }
+  .db-table td:nth-child(2) {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    white-space: nowrap;
+  }
+  .db-table tr:hover td { background: var(--bg); }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    padding: 1px 6px; border-radius: 3px;
+    letter-spacing: 0.03em;
+  }
+  .badge-green { background: var(--accent-bg); border: 1px solid var(--accent-border); color: var(--accent); }
+  .badge-blue { background: var(--blue-bg); border: 1px solid var(--blue-border); color: var(--blue); }
+  .badge-orange { background: var(--orange-bg); border: 1px solid var(--orange-border); color: var(--orange); }
+  .badge-red { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red); }
+  .badge-purple { background: var(--purple-bg); border: 1px solid var(--purple-border); color: var(--purple); }
+  .badge-gray { background: var(--bg3); border: 1px solid var(--border-dark); color: var(--text-secondary); }
+
+  /* API ENDPOINT */
+  .endpoint {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px; margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .endpoint-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .method {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 3px;
+    min-width: 46px; text-align: center;
+  }
+  .method-get { background: var(--accent-bg); border: 1px solid var(--accent-border); color: var(--accent); }
+  .method-post { background: var(--blue-bg); border: 1px solid var(--blue-border); color: var(--blue); }
+  .method-patch { background: var(--orange-bg); border: 1px solid var(--orange-border); color: var(--orange); }
+  .method-delete { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red); }
+  .endpoint-path {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; color: var(--text-primary); font-weight: 500;
+  }
+  .endpoint-path .param { color: var(--blue); }
+  .endpoint-auth {
+    margin-left: auto;
+  }
+  .endpoint-body { padding: 12px 16px; }
+  .endpoint-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+  .endpoint-notes { font-size: 12px; color: var(--text-muted); }
+  .endpoint-notes li { margin-bottom: 3px; list-style: none; padding-left: 0; }
+  .endpoint-notes li::before { content: '→  '; color: var(--accent); }
+
+  /* INFO / WARN */
+  .info {
+    background: var(--blue-bg); border: 1px solid var(--blue-border);
+    border-radius: 5px; padding: 12px 16px;
+    font-size: 12.5px; color: var(--text-secondary);
+    margin-bottom: 14px;
+  }
+  .info strong { color: var(--blue); }
+  .warn {
+    background: var(--orange-bg); border: 1px solid var(--orange-border);
+    border-radius: 5px; padding: 12px 16px;
+    font-size: 12.5px; color: var(--text-secondary);
+    margin-bottom: 14px;
+  }
+  .warn strong { color: var(--orange); }
+
+  /* MODULE LIST */
+  .module-list { display: flex; flex-direction: column; gap: 10px; }
+  .module {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 14px 16px;
+    display: grid; grid-template-columns: 160px 1fr auto;
+    gap: 16px; align-items: start;
+  }
+  .module-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+    font-weight: 500;
+  }
+  .module-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; font-weight: 600;
+    color: var(--text-primary); margin-bottom: 3px;
+  }
+  .module-desc { font-size: 12.5px; color: var(--text-secondary); }
+  .module-stack { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+
+  /* PHASE STEPS */
+  .phase { margin-bottom: 16px; }
+  .phase-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.04em;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+  .phase-steps { padding-left: 16px; border-left: 2px solid var(--border); }
+  .phase-step {
+    font-size: 13px; color: var(--text-secondary);
+    padding: 4px 0; border-bottom: 1px dotted var(--border);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .phase-step:last-child { border-bottom: none; }
+  .phase-step::before { content: '·'; color: var(--accent); font-size: 18px; line-height: 1.3; flex-shrink: 0; }
+
+  /* JOB STATUS */
+  .job-flow {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .job-state {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; font-weight: 500; color: var(--text-primary);
+    min-width: 110px; text-align: center;
+  }
+  .job-state .sub { font-size: 10px; color: var(--text-muted); margin-top: 3px; font-weight: 400; }
+  .job-arrow {
+    font-size: 16px; color: var(--border-dark);
+    padding: 0 6px;
+  }
+  .js-pending { border-color: var(--orange-border); color: var(--orange); }
+  .js-running { border-color: var(--blue-border); color: var(--blue); }
+  .js-done { border-color: var(--accent-border); color: var(--accent); }
+  .js-failed { border-color: var(--red-border); color: var(--red); }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 20px 40px;
+    display: flex; justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main { padding: 24px 20px; }
+    .site-header { padding: 0 20px; }
+    .module { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    brandrep.io / tech-spec
+    <span class="logo-badge">V1 INTERNAL</span>
+  </div>
+  <div class="header-right">
+    <span>Technical Specification</span>
+    <span class="sep">|</span>
+    <span>April 2025</span>
+    <span class="sep">|</span>
+    <span>Draft</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-eyebrow">// technical-specification · brandrep.io · v1</div>
+  <h1>Technical Specification</h1>
+  <p class="hero-sub">Architecture, database schema, API contracts, background job design, and module breakdown for the BrandRep.io V1 internal platform.</p>
+  <div class="hero-meta">
+    <div class="meta-chip"><strong>Backend:</strong> Python · FastAPI</div>
+    <div class="meta-chip"><strong>Frontend:</strong> Next.js · Vercel</div>
+    <div class="meta-chip"><strong>DB:</strong> PostgreSQL · Supabase</div>
+    <div class="meta-chip"><strong>Auth:</strong> Supabase Auth</div>
+    <div class="meta-chip"><strong>Infra:</strong> Railway · Docker</div>
+    <div class="meta-chip"><strong>Target:</strong> 6 April 2025</div>
+  </div>
+</section>
+
+<div class="layout">
+
+  <nav class="sidebar">
+    <div class="nav-group">
+      <div class="nav-group-label">Architecture</div>
+      <a href="#arch" class="nav-link"><span class="idx">01</span> System Overview</a>
+      <a href="#modules" class="nav-link"><span class="idx">02</span> Modules</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Database</div>
+      <a href="#db" class="nav-link"><span class="idx">03</span> Schema</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">API Design</div>
+      <a href="#api-auth" class="nav-link"><span class="idx">04</span> Auth Endpoints</a>
+      <a href="#api-brands" class="nav-link"><span class="idx">05</span> Brand Endpoints</a>
+      <a href="#api-jobs" class="nav-link"><span class="idx">06</span> Job Endpoints</a>
+      <a href="#api-influencers" class="nav-link"><span class="idx">07</span> Influencer Endpoints</a>
+      <a href="#api-share" class="nav-link"><span class="idx">08</span> Share Endpoints</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Backend Jobs</div>
+      <a href="#job-design" class="nav-link"><span class="idx">09</span> Job Architecture</a>
+      <a href="#phase1" class="nav-link"><span class="idx">10</span> Phase 1 — Discovery</a>
+      <a href="#phase2" class="nav-link"><span class="idx">11</span> Phase 2 — Enrichment</a>
+      <a href="#phase3" class="nav-link"><span class="idx">12</span> Phase 3 — Filtering</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Infrastructure</div>
+      <a href="#infra" class="nav-link"><span class="idx">13</span> Infra & Deployment</a>
+      <a href="#env" class="nav-link"><span class="idx">14</span> Env Variables</a>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- 01 SYSTEM OVERVIEW -->
+    <section class="section" id="arch">
+      <div class="section-tag">01 — Architecture</div>
+      <h2>System Overview</h2>
+      <p class="section-desc">High-level description of how the system components communicate.</p>
+
+      <div class="subsection">
+        <div class="subsection-title">Communication Rules</div>
+        <div class="card">
+          <div class="card-body">
+            <p>→ &nbsp;<strong>Frontend → Supabase:</strong> Authentication ONLY. Session management, magic link, sign in/up. No direct DB queries for application data.</p>
+            <p>→ &nbsp;<strong>Frontend → Backend API:</strong> All application data — brands, influencers, job status, review actions — is fetched via the FastAPI backend at <code style="font-family:'IBM Plex Mono',monospace;color:var(--blue);font-size:12px;">backend.brandrep.io</code>.</p>
+            <p>→ &nbsp;<strong>Backend → Supabase PostgreSQL:</strong> All read/write operations on application data. The backend uses the Supabase service key, bypassing Row Level Security where needed.</p>
+            <p>→ &nbsp;<strong>Backend → External APIs:</strong> Google Custom Search API (Phase 1), headless browser crawler (Phase 2), LLM API (Phase 1 query gen + Phase 3 filtering).</p>
+            <p>→ &nbsp;<strong>Public Share URL → Backend:</strong> Unauthenticated API endpoints serve share data and accept review actions. No session required.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Request Lifecycle — Background Job</div>
+        <div class="card-body" style="padding:0;">
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span class="code-filename">request_flow.txt</span>
+              <span class="code-lang">flow</span>
+            </div>
+            <pre>
+1. Frontend  → POST /api/brands/{id}/discover
+2. FastAPI   → validates auth token
+3. FastAPI   → inserts Job row with status = 'pending'
+4. FastAPI   → returns { job_id, status: 'pending' }  [request ends]
+5. JobRunner → polls DB every 5s for status = 'pending' jobs
+6. JobRunner → picks up job, sets status = 'running'
+7. JobRunner → executes Phase 1 → Phase 2 → Phase 3
+8. JobRunner → updates job status + phase progress in DB throughout
+9. JobRunner → sets final status = 'completed' or 'failed'
+
+Frontend polls GET /api/jobs/{job_id} every 2s to track progress.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 02 MODULES -->
+    <section class="section" id="modules">
+      <div class="section-tag">02 — Modules</div>
+      <h2>Module Breakdown</h2>
+      <p class="section-desc">The system is divided into 7 clearly scoped modules. Each module maps to a distinct area of the codebase.</p>
+
+      <div class="module-list">
+        <div class="module">
+          <div>
+            <div class="module-id">MOD-01</div>
+          </div>
+          <div>
+            <div class="module-name">auth</div>
+            <div class="module-desc">Authentication via Supabase. Handles sign up, sign in (email+password and magic link), session validation, and JWT verification middleware for backend routes.</div>
+          </div>
+          <div class="module-stack">
+            <span class="badge badge-blue">Supabase</span>
+            <span class="badge badge-gray">Next.js</span>
+          </div>
+        </div>
+        <div class="module">
+          <div>
+            <div class="module-id">MOD-02</div>
+          </div>
+          <div>
+            <div class="module-name">brands</div>
+            <div class="module-desc">CRUD for brand/project profiles. Includes the brand creation form fields, storage of brand context, and influencer filter configuration.</div>
+          </div>
+          <div class="module-stack">
+            <span class="badge badge-green">FastAPI</span>
+            <span class="badge badge-green">PostgreSQL</span>
+          </div>
+        </div>
+        <div class="module">
+          <div>
+            <div class="module-id">MOD-03</div>
+          </div>
+          <div>
+            <div class="module-name">jobs</div>
+            <div class="module-desc">Background job scheduling, status tracking, and the job runner process. Manages the pending → running → completed lifecycle and stores per-phase progress.</div>
+          </div>
+          <div class="module-stack">
+            <span class="badge badge-green">FastAPI</span>
+            <span class="badge badge-orange">Background</span>
+          </div>
+        </div>
+        <div class="module">
+          <div>
+            <div class="module-id">MOD-04</div>
+          </div>
+          <div>
+            <div class="module-name">discovery</div>
+            <div class="module-desc">Phase 1 — uses LLM to generate search queries, calls Google Custom Search API, extracts and filters LinkedIn profile URLs from results.</div>
+          </div>
+          <div class="module-stack">
+            <span class="badge badge-orange">LLM API</span>
+            <span class="badge badge-orange">Google API</span>
+          </div>
+        </div>
+        <div class="module">
+          <div>
+            <div class="module-id">MOD-05</div>
+          </div>
+          <div>
+            <div class="module-name">enrichment</div>
+            <div class="module-desc">Phase 2 — headless browser crawler that visits each LinkedIn profile URL, extracts profile data fields, and writes enriched records to the database.</div>
+          </div>
+          <div class="module-stack">
+            <span class="badge badge-orange">Playwright</span>
+            <span class="badge badge-green">PostgreSQL</span>
+          </div>
+        </div>
+        <div class="module">
+          <div>
+            <div class="module-id">MOD-06</div>
+          </div>
+          <div>
+            <div class="module-name">filtering</div>
+            <div class="module-desc">Phase 3 — applies brand filter criteria sequentially. Programmatic filters (follower count, location) run before LLM-based filters. Updates influencer status on each pass.</div>
+          </div>
+          <div class="module-stack">
+            <span class="badge badge-orange">LLM API</span>
+            <span class="badge badge-green">PostgreSQL</span>
+          </div>
+        </div>
+        <div class="module">
+          <div>
+            <div class="module-id">MOD-07</div>
+          </div>
+          <div>
+            <div class="module-name">review + share</div>
+            <div class="module-desc">Influencer review board (accept/reject by authenticated team). Share link generation. Public unauthenticated review endpoint for client-facing review.</div>
+          </div>
+          <div class="module-stack">
+            <span class="badge badge-green">FastAPI</span>
+            <span class="badge badge-gray">Public</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 03 DATABASE SCHEMA -->
+    <section class="section" id="db">
+      <div class="section-tag">03 — Database</div>
+      <h2>PostgreSQL Schema</h2>
+      <p class="section-desc">All tables are hosted in Supabase PostgreSQL. UUIDs are used for all primary keys. Timestamps are UTC.</p>
+
+      <!-- users -->
+      <div class="subsection">
+        <div class="subsection-title">Table: <code style="font-family:'IBM Plex Mono',monospace;color:var(--blue);">users</code> <span class="badge badge-gray" style="margin-left:6px;">managed by Supabase Auth</span></div>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">Managed automatically by Supabase. The app references <code style="font-family:'IBM Plex Mono',monospace;color:var(--blue);font-size:11px;">auth.users.id</code> as a foreign key in other tables.</p>
+      </div>
+
+      <!-- brands -->
+      <div class="subsection">
+        <div class="subsection-title">Table: <code style="font-family:'IBM Plex Mono',monospace;color:var(--blue);">brands</code></div>
+        <table class="db-table">
+          <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>id</td><td>UUID</td><td>Primary key, default gen_random_uuid()</td></tr>
+            <tr><td>name</td><td>TEXT</td><td>Brand/project display name</td></tr>
+            <tr><td>domain</td><td>TEXT</td><td>Brand's website domain e.g. acmecorp.com</td></tr>
+            <tr><td>context</td><td>JSONB</td><td>Structured brand context fields (keys defined after PDF review)</td></tr>
+            <tr><td>filter_config</td><td>JSONB</td><td>Influencer filter criteria. See filter schema below.</td></tr>
+            <tr><td>created_by</td><td>UUID</td><td>FK → auth.users.id</td></tr>
+            <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>Default now()</td></tr>
+            <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>Updated on any change</td></tr>
+          </tbody>
+        </table>
+        <br/>
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-filename">filter_config JSONB shape</span>
+            <span class="code-lang">JSON</span>
+          </div>
+          <pre>{
+  <span class="key">"follower_min"</span>: <span class="num">1000</span>,
+  <span class="key">"follower_max"</span>: <span class="num">50000</span>,
+  <span class="key">"locations_include"</span>: [<span class="str">"United States"</span>, <span class="str">"Canada"</span>],
+  <span class="key">"locations_exclude"</span>: [],
+  <span class="key">"llm_instructions"</span>: <span class="str">"Exclude profiles that appear to be based in India. Prefer profiles in B2B SaaS space."</span>,
+  <span class="key">"keywords_required"</span>: [<span class="str">"marketing"</span>, <span class="str">"growth"</span>],
+  <span class="key">"keywords_excluded"</span>: []
+}</pre>
+        </div>
+      </div>
+
+      <!-- jobs -->
+      <div class="subsection">
+        <div class="subsection-title">Table: <code style="font-family:'IBM Plex Mono',monospace;color:var(--blue);">jobs</code></div>
+        <table class="db-table">
+          <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>id</td><td>UUID</td><td>Primary key</td></tr>
+            <tr><td>brand_id</td><td>UUID</td><td>FK → brands.id</td></tr>
+            <tr><td>platform</td><td>TEXT</td><td>'linkedin' | 'instagram' — V1 always 'linkedin'</td></tr>
+            <tr><td>status</td><td>TEXT</td><td>'pending' | 'running' | 'completed' | 'failed'</td></tr>
+            <tr><td>current_phase</td><td>INT</td><td>1, 2, or 3. Null if pending.</td></tr>
+            <tr><td>phase1_count</td><td>INT</td><td>Number of URLs discovered in Phase 1</td></tr>
+            <tr><td>phase2_count</td><td>INT</td><td>Number of profiles enriched in Phase 2</td></tr>
+            <tr><td>phase3_count</td><td>INT</td><td>Number of profiles passing Phase 3 filters</td></tr>
+            <tr><td>error_message</td><td>TEXT</td><td>Populated if status = 'failed'</td></tr>
+            <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>When job was enqueued</td></tr>
+            <tr><td>started_at</td><td>TIMESTAMPTZ</td><td>When runner picked it up</td></tr>
+            <tr><td>completed_at</td><td>TIMESTAMPTZ</td><td>When job finished</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- influencers -->
+      <div class="subsection">
+        <div class="subsection-title">Table: <code style="font-family:'IBM Plex Mono',monospace;color:var(--blue);">influencers</code></div>
+        <table class="db-table">
+          <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>id</td><td>UUID</td><td>Primary key</td></tr>
+            <tr><td>brand_id</td><td>UUID</td><td>FK → brands.id</td></tr>
+            <tr><td>job_id</td><td>UUID</td><td>FK → jobs.id — which discovery run produced this</td></tr>
+            <tr><td>platform</td><td>TEXT</td><td>'linkedin'</td></tr>
+            <tr><td>profile_url</td><td>TEXT</td><td>Full LinkedIn profile URL. Unique per brand.</td></tr>
+            <tr><td>raw_data</td><td>JSONB</td><td>All enriched data from Phase 2 (see enrichment fields)</td></tr>
+            <tr><td>name</td><td>TEXT</td><td>Extracted from raw_data for fast querying</td></tr>
+            <tr><td>follower_count</td><td>INT</td><td>Extracted for programmatic filtering</td></tr>
+            <tr><td>location</td><td>TEXT</td><td>Extracted for programmatic filtering</td></tr>
+            <tr><td>email</td><td>TEXT</td><td>If publicly available on profile, else null</td></tr>
+            <tr><td>phase3_passed</td><td>BOOLEAN</td><td>Set during Phase 3. True = passed all filters.</td></tr>
+            <tr><td>review_status</td><td>TEXT</td><td>'unreviewed' | 'approved' | 'rejected'. Default 'unreviewed'.</td></tr>
+            <tr><td>reviewed_by</td><td>TEXT</td><td>'internal' | 'client' — who last changed review_status</td></tr>
+            <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>When first discovered</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- share_links -->
+      <div class="subsection">
+        <div class="subsection-title">Table: <code style="font-family:'IBM Plex Mono',monospace;color:var(--blue);">share_links</code></div>
+        <table class="db-table">
+          <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>id</td><td>UUID</td><td>Primary key</td></tr>
+            <tr><td>brand_id</td><td>UUID</td><td>FK → brands.id</td></tr>
+            <tr><td>token</td><td>TEXT</td><td>Long random UUID/token. Used in the public URL. Unique.</td></tr>
+            <tr><td>created_by</td><td>UUID</td><td>FK → auth.users.id</td></tr>
+            <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>When generated</td></tr>
+            <tr><td>is_active</td><td>BOOLEAN</td><td>Can be deactivated in future. Default true.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 04 AUTH ENDPOINTS -->
+    <section class="section" id="api-auth">
+      <div class="section-tag">04 — API: Auth</div>
+      <h2>Authentication Endpoints</h2>
+      <p class="section-desc">Auth is handled directly by Supabase on the frontend. The backend only exposes a token verification utility used as middleware.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-path">/api/auth/me</span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Validates the Supabase JWT sent in the Authorization header and returns the current user's ID and email. Used by the frontend to verify session on load.</div>
+          <ul class="endpoint-notes">
+            <li>Expects <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">Authorization: Bearer &lt;supabase_jwt&gt;</code> header.</li>
+            <li>Returns 401 if token is invalid or expired.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info">
+        <strong>Note:</strong> Sign-up, sign-in, magic link, and password reset are handled entirely by Supabase's frontend SDK. The backend does not expose its own sign-up or sign-in endpoints.
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 05 BRAND ENDPOINTS -->
+    <section class="section" id="api-brands">
+      <div class="section-tag">05 — API: Brands</div>
+      <h2>Brand Endpoints</h2>
+      <p class="section-desc">CRUD operations for brand/project profiles.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-path">/api/brands</span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Returns all brands created by the authenticated user's organisation.</div>
+          <ul class="endpoint-notes">
+            <li>Returns array of brand summaries: id, name, domain, created_at.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-post">POST</span>
+          <span class="endpoint-path">/api/brands</span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Creates a new brand. Accepts brand name, domain, context fields, and filter configuration.</div>
+          <ul class="endpoint-notes">
+            <li>Body: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">{ name, domain, context: {}, filter_config: {} }</code></li>
+            <li>Returns the created brand object with its new UUID.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-path">/api/brands/<span class="param">{brand_id}</span></span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Returns the full brand object including context and filter_config.</div>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-patch">PATCH</span>
+          <span class="endpoint-path">/api/brands/<span class="param">{brand_id}</span></span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Updates brand fields. Partial update — only provided fields are changed.</div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 06 JOB ENDPOINTS -->
+    <section class="section" id="api-jobs">
+      <div class="section-tag">06 — API: Jobs</div>
+      <h2>Job Endpoints</h2>
+      <p class="section-desc">Trigger and monitor the background influencer discovery job.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-post">POST</span>
+          <span class="endpoint-path">/api/brands/<span class="param">{brand_id}</span>/discover</span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Enqueues a new discovery job for the given brand. Does NOT run the job inline — immediately returns a job ID.</div>
+          <ul class="endpoint-notes">
+            <li>Body: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">{ platform: "linkedin" }</code></li>
+            <li>Creates a row in <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">jobs</code> with status = 'pending'.</li>
+            <li>Returns: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">{ job_id, status: "pending" }</code></li>
+            <li>Returns 409 if a job for this brand is already running.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-path">/api/jobs/<span class="param">{job_id}</span></span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Returns the current status and progress of a job. Frontend polls this every 2 seconds.</div>
+          <ul class="endpoint-notes">
+            <li>Returns: status, current_phase, phase1_count, phase2_count, phase3_count, error_message.</li>
+            <li>Frontend uses current_phase + counts to render the progress UI.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span class="code-filename">GET /api/jobs/{job_id} — example response</span>
+          <span class="code-lang">JSON</span>
+        </div>
+        <pre>{
+  <span class="key">"job_id"</span>: <span class="str">"a3f8c2d1-9b47-4e2a-b8f3-c1234567890a"</span>,
+  <span class="key">"status"</span>: <span class="str">"running"</span>,
+  <span class="key">"current_phase"</span>: <span class="num">2</span>,
+  <span class="key">"phase1_count"</span>: <span class="num">847</span>,
+  <span class="key">"phase2_count"</span>: <span class="num">312</span>,
+  <span class="key">"phase3_count"</span>: <span class="kw">null</span>,
+  <span class="key">"error_message"</span>: <span class="kw">null</span>,
+  <span class="key">"started_at"</span>: <span class="str">"2025-04-01T08:32:00Z"</span>
+}</pre>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 07 INFLUENCER ENDPOINTS -->
+    <section class="section" id="api-influencers">
+      <div class="section-tag">07 — API: Influencers</div>
+      <h2>Influencer Endpoints</h2>
+      <p class="section-desc">Fetch and manage the influencer list for a brand.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-path">/api/brands/<span class="param">{brand_id}</span>/influencers</span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Returns all phase-3-passing influencers for a brand, split by review_status. Used to render the three-list review board.</div>
+          <ul class="endpoint-notes">
+            <li>Query param: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">?status=unreviewed|approved|rejected</code> — optional filter.</li>
+            <li>Only returns influencers where phase3_passed = true.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-patch">PATCH</span>
+          <span class="endpoint-path">/api/influencers/<span class="param">{influencer_id}</span>/review</span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Updates the review status of a single influencer. Used by authenticated internal team on the review board.</div>
+          <ul class="endpoint-notes">
+            <li>Body: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">{ review_status: "approved" | "rejected" | "unreviewed" }</code></li>
+            <li>Sets reviewed_by = 'internal'.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 08 SHARE ENDPOINTS -->
+    <section class="section" id="api-share">
+      <div class="section-tag">08 — API: Share</div>
+      <h2>Share Link Endpoints</h2>
+      <p class="section-desc">Generate and serve public share links. These endpoints are a mix of authenticated (generate) and public (read + review).</p>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-post">POST</span>
+          <span class="endpoint-path">/api/brands/<span class="param">{brand_id}</span>/share</span>
+          <span class="endpoint-auth badge badge-blue" style="margin-left:auto;">🔒 Auth required</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Generates (or returns existing) share token for a brand. Returns the full public URL.</div>
+          <ul class="endpoint-notes">
+            <li>Creates a row in share_links with a new random token (UUID v4).</li>
+            <li>Returns: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">{ url: "https://app.brandrep.io/review/{token}" }</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-get">GET</span>
+          <span class="endpoint-path">/api/share/<span class="param">{token}</span>/influencers</span>
+          <span class="endpoint-auth badge badge-green" style="margin-left:auto;">🌐 Public</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Returns all three lists of influencers for the brand associated with the given share token. No authentication required.</div>
+          <ul class="endpoint-notes">
+            <li>Returns 404 if token not found or is_active = false.</li>
+            <li>Returns influencers grouped by review_status.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method method-patch">PATCH</span>
+          <span class="endpoint-path">/api/share/<span class="param">{token}</span>/influencers/<span class="param">{influencer_id}</span>/review</span>
+          <span class="endpoint-auth badge badge-green" style="margin-left:auto;">🌐 Public</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="endpoint-desc">Allows an unauthenticated visitor (the client) to accept or reject an influencer via the public share link.</div>
+          <ul class="endpoint-notes">
+            <li>Body: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">{ review_status: "approved" | "rejected" }</code></li>
+            <li>Sets reviewed_by = 'client'.</li>
+            <li>Validates that the influencer_id belongs to the brand of the token — prevents cross-brand manipulation.</li>
+            <li>No delete operations allowed. Only status change.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 09 JOB ARCHITECTURE -->
+    <section class="section" id="job-design">
+      <div class="section-tag">09 — Backend Jobs</div>
+      <h2>Job Architecture</h2>
+      <p class="section-desc">How the background job system works at a process level.</p>
+
+      <div class="subsection">
+        <div class="subsection-title">Job Status Machine</div>
+        <div class="job-flow">
+          <div class="job-state js-pending">pending<div class="sub">enqueued by API</div></div>
+          <div class="job-arrow">→</div>
+          <div class="job-state js-running">running<div class="sub">picked up by runner</div></div>
+          <div class="job-arrow">→</div>
+          <div class="job-state js-done">completed<div class="sub">all 3 phases done</div></div>
+          <br style="flex-basis:100%;"/>
+          <div style="flex:1;"></div>
+          <div class="job-arrow">↘</div>
+          <div class="job-state js-failed">failed<div class="sub">any unhandled error</div></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">JobRunner Process</div>
+        <div class="card">
+          <div class="card-body">
+            <p>→ &nbsp;A separate long-running Python process (NOT part of the FastAPI web server process).</p>
+            <p>→ &nbsp;Polls the <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--blue);">jobs</code> table every 5 seconds for rows with status = 'pending'.</p>
+            <p>→ &nbsp;On picking up a job: immediately sets status = 'running' and started_at = now() to prevent double-pick.</p>
+            <p>→ &nbsp;Executes the 3 phases sequentially. Updates current_phase and count fields in DB throughout.</p>
+            <p>→ &nbsp;On completion: sets status = 'completed' and completed_at = now().</p>
+            <p>→ &nbsp;On any unhandled exception: sets status = 'failed' and writes error_message.</p>
+            <p>→ &nbsp;Must be run as a persistent process. The Docker container must NOT be serverless — it must stay alive to keep the runner loop active.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Process Structure (inside Docker container)</div>
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-filename">Dockerfile / startup</span>
+            <span class="code-lang">bash</span>
+          </div>
+          <pre><span class="cmt"># Two processes run inside the container:</span>
+<span class="cmt"># 1. FastAPI web server (handles HTTP requests)</span>
+<span class="cmt"># 2. JobRunner (background polling loop)</span>
+
+<span class="cmt"># Option A: supervisord to manage both processes</span>
+<span class="fn">CMD</span> [<span class="str">"supervisord"</span>, <span class="str">"-c"</span>, <span class="str">"/app/supervisord.conf"</span>]
+
+<span class="cmt"># Option B: startup script</span>
+<span class="fn">CMD</span> [<span class="str">"bash"</span>, <span class="str">"-c"</span>, <span class="str">"python job_runner.py &amp; uvicorn main:app --host 0.0.0.0 --port 8000"</span>]</pre>
+        </div>
+      </div>
+
+      <div class="warn">
+        <strong>Important:</strong> Railway and similar platforms must be configured to run the container in <strong>always-on mode</strong>, not serverless. The JobRunner polling loop must stay active. If the container sleeps between requests, the background job will stall.
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 10 PHASE 1 -->
+    <section class="section" id="phase1">
+      <div class="section-tag">10 — Phase 1</div>
+      <h2>Discovery — LinkedIn URL Collection</h2>
+      <p class="section-desc">Generates targeted search queries using an LLM, then calls Google Search to find LinkedIn profile URLs.</p>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-orange">Step 1.1</span> &nbsp; LLM Query Generation</div>
+        <div class="phase-steps">
+          <div class="phase-step">Load brand context (name, domain, context fields, filter_config) from DB.</div>
+          <div class="phase-step">Send to LLM with a system prompt instructing it to generate N distinct Google search queries designed to find LinkedIn profiles of people who likely create content in this brand's space.</div>
+          <div class="phase-step">Queries should use Google operators: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">site:linkedin.com/in/</code>, exact match phrases, topic-specific keywords.</div>
+          <div class="phase-step">Target: 50–200 queries per job (exact number TBD based on testing). Store generated queries in memory for this job run.</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-orange">Step 1.2</span> &nbsp; Google Search Execution</div>
+        <div class="phase-steps">
+          <div class="phase-step">For each query, call Google Custom Search API.</div>
+          <div class="phase-step">Retrieve 3–5 pages of results per query (10 results/page). Tune this number based on API cost vs. coverage testing.</div>
+          <div class="phase-step">Extract all URLs from results. Deduplicate across queries.</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-orange">Step 1.3</span> &nbsp; URL Filtering</div>
+        <div class="phase-steps">
+          <div class="phase-step">From the full URL list, keep only URLs that match the pattern <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">linkedin.com/in/[username]</code> — individual profile pages.</div>
+          <div class="phase-step">Discard: company pages (<code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">/company/</code>), posts (<code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">/posts/</code>), groups, search result pages.</div>
+          <div class="phase-step">Write all valid profile URLs to the <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">influencers</code> table with review_status = 'unreviewed' and phase3_passed = false.</div>
+          <div class="phase-step">Update job: phase1_count = total URLs saved, current_phase = 2.</div>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span class="code-filename">phase1.py — pseudocode skeleton</span>
+          <span class="code-lang">Python</span>
+        </div>
+        <pre><span class="kw">async def</span> <span class="fn">run_phase1</span>(job_id: <span class="typ">str</span>, brand: Brand) -> <span class="typ">int</span>:
+    <span class="cmt"># Step 1: generate queries</span>
+    queries = <span class="kw">await</span> <span class="fn">llm_generate_queries</span>(brand.context, brand.filter_config)
+
+    <span class="cmt"># Step 2: search each query</span>
+    all_urls = <span class="typ">set</span>()
+    <span class="kw">for</span> query <span class="kw">in</span> queries:
+        results = <span class="kw">await</span> <span class="fn">google_search</span>(query, pages=<span class="num">4</span>)
+        all_urls.<span class="fn">update</span>(results)
+
+    <span class="cmt"># Step 3: filter to LinkedIn profile pages only</span>
+    profile_urls = [u <span class="kw">for</span> u <span class="kw">in</span> all_urls <span class="kw">if</span> <span class="fn">is_linkedin_profile</span>(u)]
+
+    <span class="cmt"># Step 4: write to DB</span>
+    <span class="kw">await</span> <span class="fn">bulk_insert_influencers</span>(brand.id, job_id, profile_urls)
+    <span class="kw">await</span> <span class="fn">update_job</span>(job_id, phase1_count=<span class="fn">len</span>(profile_urls), current_phase=<span class="num">2</span>)
+
+    <span class="kw">return</span> <span class="fn">len</span>(profile_urls)</pre>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 11 PHASE 2 -->
+    <section class="section" id="phase2">
+      <div class="section-tag">11 — Phase 2</div>
+      <h2>Enrichment — Profile Data Collection</h2>
+      <p class="section-desc">Uses a headless browser to visit each LinkedIn profile URL and extract detailed profile data.</p>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-purple">Step 2.1</span> &nbsp; Headless Browser Setup</div>
+        <div class="phase-steps">
+          <div class="phase-step">Use Playwright (recommended) or Puppeteer to control a headless Chromium instance.</div>
+          <div class="phase-step">LinkedIn may require a logged-in session to view profile data. Investigate if public profile data is sufficient, or if a LinkedIn session cookie is needed.</div>
+          <div class="phase-step">Implement rate limiting between requests to avoid being blocked (e.g. 1–2 second delay between profile visits, randomised).</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-purple">Step 2.2</span> &nbsp; Data Extraction</div>
+        <div class="phase-steps">
+          <div class="phase-step">For each profile URL, navigate to the page and wait for content to load.</div>
+          <div class="phase-step">Extract all relevant fields as defined by the client PDF. Minimum fields: name, headline, follower_count, location, current_employer, bio, profile_picture_url, email (if visible).</div>
+          <div class="phase-step">Store the full extracted data as JSONB in <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">influencers.raw_data</code>.</div>
+          <div class="phase-step">Also populate the indexed columns: name, follower_count, location, email for fast querying in Phase 3.</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-purple">Step 2.3</span> &nbsp; Progress Updates</div>
+        <div class="phase-steps">
+          <div class="phase-step">Update <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">jobs.phase2_count</code> every N profiles (e.g. every 10) to allow the frontend to show real-time enrichment progress.</div>
+          <div class="phase-step">Handle individual profile failures gracefully — log the error and continue to the next profile. Do not fail the entire job for one bad URL.</div>
+        </div>
+      </div>
+
+      <div class="warn">
+        <strong>Risk:</strong> LinkedIn actively limits automated scraping. Profile pages behind a login wall may return limited data. This is the highest-risk technical component in V1. Session cookie management or a LinkedIn proxy service may be required.
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 12 PHASE 3 -->
+    <section class="section" id="phase3">
+      <div class="section-tag">12 — Phase 3</div>
+      <h2>Filtering — Apply Brand Criteria</h2>
+      <p class="section-desc">Applies brand filter_config to the enriched profile list. Filters run sequentially, cheapest first.</p>
+
+      <div class="subsection">
+        <div class="subsection-title">Filter Execution Order</div>
+        <div class="card">
+          <div class="card-body">
+            <p>Filters are applied one by one, and each filter reduces the pool before the next runs. This minimises cost — especially for expensive LLM-based filters which should always run last.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-green">Filter 1 — Cheapest</span> &nbsp; Programmatic: Follower Count</div>
+        <div class="phase-steps">
+          <div class="phase-step">SQL query: <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">WHERE follower_count BETWEEN follower_min AND follower_max</code>.</div>
+          <div class="phase-step">Zero LLM cost. Eliminates a potentially large portion of profiles instantly.</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-green">Filter 2</span> &nbsp; Programmatic: Location</div>
+        <div class="phase-steps">
+          <div class="phase-step">If locations_include is set: keep only profiles whose location contains one of the specified regions.</div>
+          <div class="phase-step">If locations_exclude is set: remove profiles matching those regions.</div>
+          <div class="phase-step">String matching on the <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">location</code> column. Zero LLM cost.</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-blue">Filter 3</span> &nbsp; Programmatic: Keyword Matching</div>
+        <div class="phase-steps">
+          <div class="phase-step">Check <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">raw_data</code> (headline, bio) for presence of required keywords and absence of excluded keywords.</div>
+          <div class="phase-step">Uses PostgreSQL full-text search or simple ILIKE matching. No LLM.</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-orange">Filter 4 — Most Expensive</span> &nbsp; LLM-Based: Subjective Criteria</div>
+        <div class="phase-steps">
+          <div class="phase-step">For each remaining profile, send the profile's raw_data and the brand's llm_instructions to the LLM.</div>
+          <div class="phase-step">Ask the LLM to return a binary pass/fail with a brief reason.</div>
+          <div class="phase-step">Example instruction: "Exclude profiles that appear to be based in India or have a predominantly non-English audience."</div>
+          <div class="phase-step">Because all programmatic filters ran first, the LLM sees a much smaller set of profiles — minimising API cost significantly.</div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="badge badge-gray">Final Step</span> &nbsp; Mark Passing Profiles</div>
+        <div class="phase-steps">
+          <div class="phase-step">Set <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">phase3_passed = true</code> on all profiles that survived all filters.</div>
+          <div class="phase-step">Update job: phase3_count = count of passing profiles, status = 'completed'.</div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 13 INFRA -->
+    <section class="section" id="infra">
+      <div class="section-tag">13 — Infrastructure</div>
+      <h2>Deployment & Infrastructure</h2>
+      <p class="section-desc">How the application is built, containerised, and deployed.</p>
+
+      <div class="subsection">
+        <div class="subsection-title">Services & URLs</div>
+        <table class="db-table">
+          <thead><tr><th>Service</th><th>Provider</th><th>URL</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Frontend</td><td>Vercel</td><td>app.brandrep.io</td><td>DNS mapped by mentor. Next.js auto-deploy on push to main.</td></tr>
+            <tr><td>Backend API</td><td>Railway</td><td>backend.brandrep.io</td><td>FastAPI in Docker. DNS mapped by mentor. Must be always-on (not serverless).</td></tr>
+            <tr><td>Database</td><td>Supabase</td><td>Supabase project URL</td><td>PostgreSQL. Backend connects via service role key.</td></tr>
+            <tr><td>Container Registry</td><td>GitHub Packages</td><td>ghcr.io/...</td><td>Docker images pushed here on backend code changes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Docker Build Flow</div>
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-filename">Dockerfile (backend)</span>
+            <span class="code-lang">dockerfile</span>
+          </div>
+          <pre><span class="kw">FROM</span> python:<span class="num">3.11</span>-slim
+
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> requirements.txt .
+<span class="kw">RUN</span> pip install -r requirements.txt
+
+<span class="cmt"># Install Playwright chromium for enrichment crawler</span>
+<span class="kw">RUN</span> playwright install chromium --with-deps
+
+<span class="kw">COPY</span> . .
+
+<span class="kw">EXPOSE</span> <span class="num">8000</span>
+
+<span class="cmt"># Start both FastAPI server and JobRunner process</span>
+<span class="kw">CMD</span> [<span class="str">"bash"</span>, <span class="str">"-c"</span>, <span class="str">"python job_runner.py &amp; uvicorn main:app --host 0.0.0.0 --port 8000"</span>]</pre>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">CI/CD (GitHub Actions)</div>
+        <div class="card">
+          <div class="card-body">
+            <p>→ &nbsp;<strong>Frontend:</strong> Vercel's GitHub integration handles auto-deploy on push to main. No manual setup needed.</p>
+            <p>→ &nbsp;<strong>Backend (V1):</strong> Manual redeploy via Railway dashboard is acceptable for the first 2 weeks.</p>
+            <p>→ &nbsp;<strong>Backend (Post-V1):</strong> GitHub Actions workflow — on push to main, build Docker image → push to GHCR → trigger Railway deploy via webhook. Zero-downtime deploy to be added in a later iteration.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="div"/>
+
+    <!-- 14 ENV VARS -->
+    <section class="section" id="env">
+      <div class="section-tag">14 — Environment Variables</div>
+      <h2>Required Environment Variables</h2>
+      <p class="section-desc">All secrets are stored as environment variables — never hardcoded.</p>
+
+      <div class="subsection">
+        <div class="subsection-title">Backend (.env / Railway env config)</div>
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-filename">.env.example (backend)</span>
+            <span class="code-lang">env</span>
+          </div>
+          <pre><span class="cmt"># Supabase</span>
+<span class="key">SUPABASE_URL</span>=https://xxxxx.supabase.co
+<span class="key">SUPABASE_SERVICE_KEY</span>=eyJhbGci...         <span class="cmt"># service_role key — full DB access</span>
+
+<span class="cmt"># Google Custom Search</span>
+<span class="key">GOOGLE_API_KEY</span>=AIzaSy...
+<span class="key">GOOGLE_SEARCH_ENGINE_ID</span>=abc123...
+
+<span class="cmt"># LLM</span>
+<span class="key">OPENAI_API_KEY</span>=sk-...                    <span class="cmt"># or ANTHROPIC_API_KEY</span>
+<span class="key">LLM_MODEL</span>=gpt-4o                         <span class="cmt"># or claude-sonnet-4-6</span>
+
+<span class="cmt"># App</span>
+<span class="key">ENVIRONMENT</span>=production
+<span class="key">ALLOWED_ORIGINS</span>=https://app.brandrep.io
+<span class="key">JOB_POLL_INTERVAL_SECONDS</span>=5</pre>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Frontend (.env.local / Vercel env config)</div>
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="code-filename">.env.local (frontend / Next.js)</span>
+            <span class="code-lang">env</span>
+          </div>
+          <pre><span class="cmt"># Supabase (public keys — safe to expose)</span>
+<span class="key">NEXT_PUBLIC_SUPABASE_URL</span>=https://xxxxx.supabase.co
+<span class="key">NEXT_PUBLIC_SUPABASE_ANON_KEY</span>=eyJhbGci...
+
+<span class="cmt"># Backend API</span>
+<span class="key">NEXT_PUBLIC_API_URL</span>=https://backend.brandrep.io</pre>
+        </div>
+      </div>
+
+      <div class="info">
+        <strong>Security Note:</strong> Only <code style="font-family:'IBM Plex Mono',monospace;font-size:11px;">NEXT_PUBLIC_</code> prefixed variables are exposed to the browser. The Supabase anon key is safe to expose — it's designed for client-side use and is restricted by Supabase's Row Level Security. The service key must NEVER be in the frontend.
+      </div>
+    </section>
+
+    <div style="height: 48px;"></div>
+  </main>
+</div>
+
+<footer class="footer">
+  <span>brandrep.io · Technical Specification · V1 Internal Draft</span>
+  <span>April 2025 · Confidential</span>
+</footer>
+
+<script>
+  const sections = document.querySelectorAll('.section[id]');
+  const links = document.querySelectorAll('.nav-link');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { threshold: 0.2, rootMargin: '-54px 0px -65% 0px' });
+  sections.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>

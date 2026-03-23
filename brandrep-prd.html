@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BrandRep.io — Product Requirement Document (V1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0D0D0F;
+    --bg2: #131316;
+    --bg3: #1A1A1F;
+    --border: rgba(255,255,255,0.08);
+    --border-accent: rgba(255,255,255,0.15);
+    --accent: #C8F545;
+    --accent2: #7B6EF6;
+    --accent3: #F5A623;
+    --text-primary: #F0EFE9;
+    --text-secondary: #8B8A84;
+    --text-muted: #525250;
+    --tag-bg: rgba(200,245,69,0.08);
+    --tag-border: rgba(200,245,69,0.2);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .site-header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,13,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 16px;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  .header-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(200,245,69,0.08);
+    border: 1px solid rgba(200,245,69,0.2);
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 10px; color: var(--accent);
+  }
+  .status-pill span { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* HERO */
+  .hero {
+    padding: 80px 48px 64px;
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -120px; right: -80px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(123,110,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-label::before { content: ''; display: block; width: 28px; height: 1px; background: var(--text-muted); }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.05; letter-spacing: -0.03em;
+    color: var(--text-primary); margin-bottom: 12px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub {
+    font-size: 16px; color: var(--text-secondary);
+    max-width: 540px; margin-top: 16px; margin-bottom: 40px;
+  }
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    max-width: 700px;
+  }
+  .meta-item {
+    background: var(--bg2);
+    padding: 16px 20px;
+  }
+  .meta-item label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); display: block; margin-bottom: 4px;
+  }
+  .meta-item value {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 600; color: var(--text-primary);
+  }
+  .meta-item value.accent { color: var(--accent); }
+  .meta-item value.purple { color: var(--accent2); }
+
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 60px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    position: sticky; top: 60px; height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 0; }
+  .nav-section { margin-bottom: 8px; }
+  .nav-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-muted); padding: 0 24px 8px;
+  }
+  .nav-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 24px; font-size: 13px; color: var(--text-secondary);
+    text-decoration: none; transition: color 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .nav-link:hover { color: var(--text-primary); }
+  .nav-link.active { color: var(--accent); border-left-color: var(--accent); }
+  .nav-link .num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text-muted);
+    min-width: 18px;
+  }
+
+  /* MAIN CONTENT */
+  .main { padding: 48px 56px; max-width: 860px; }
+
+  /* SECTIONS */
+  .section { margin-bottom: 72px; scroll-margin-top: 80px; }
+  .section-header { margin-bottom: 32px; }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--accent); letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .section h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 26px; letter-spacing: -0.02em;
+    color: var(--text-primary); margin-bottom: 8px;
+  }
+  .section-desc { color: var(--text-secondary); font-size: 14px; max-width: 520px; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border-accent); }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 14px; color: var(--text-primary);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-body { font-size: 13.5px; color: var(--text-secondary); line-height: 1.7; }
+  .card-body p { margin-bottom: 8px; }
+  .card-body p:last-child { margin-bottom: 0; }
+
+  /* TAGS */
+  .tag {
+    display: inline-flex; align-items: center;
+    background: var(--tag-bg); border: 1px solid var(--tag-border);
+    color: var(--accent); border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 2px 8px;
+  }
+  .tag.purple { background: rgba(123,110,246,0.08); border-color: rgba(123,110,246,0.2); color: var(--accent2); }
+  .tag.orange { background: rgba(245,166,35,0.08); border-color: rgba(245,166,35,0.2); color: var(--accent3); }
+  .tag.red { background: rgba(245,80,80,0.08); border-color: rgba(245,80,80,0.2); color: #F55050; }
+
+  /* FLOW STEPS */
+  .flow {
+    position: relative;
+    padding-left: 32px;
+  }
+  .flow::before {
+    content: '';
+    position: absolute; left: 10px; top: 8px; bottom: 8px;
+    width: 1px; background: var(--border);
+  }
+  .flow-step { position: relative; margin-bottom: 24px; }
+  .flow-step:last-child { margin-bottom: 0; }
+  .flow-dot {
+    position: absolute; left: -27px; top: 4px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--bg); border: 1.5px solid var(--accent);
+  }
+  .flow-step.done .flow-dot { background: var(--accent); }
+  .flow-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 13px; color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .flow-desc { font-size: 13px; color: var(--text-secondary); }
+
+  /* PHASE BLOCKS */
+  .phase-block {
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .phase-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 20px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    background: rgba(200,245,69,0.1);
+    border: 1px solid rgba(200,245,69,0.2);
+    color: var(--accent); border-radius: 4px;
+    padding: 2px 8px; white-space: nowrap;
+  }
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 14px; color: var(--text-primary);
+  }
+  .phase-body { padding: 20px; }
+  .phase-body ul { list-style: none; padding: 0; }
+  .phase-body ul li {
+    font-size: 13.5px; color: var(--text-secondary);
+    padding: 6px 0; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .phase-body ul li:last-child { border-bottom: none; }
+  .phase-body ul li::before { content: '→'; color: var(--accent); font-size: 12px; margin-top: 2px; flex-shrink: 0; }
+
+  /* TECH TABLE */
+  .tech-table { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; }
+  .tech-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); padding: 10px 16px; text-align: left;
+    background: var(--bg3); border-bottom: 1px solid var(--border);
+  }
+  .tech-table td {
+    font-size: 13px; color: var(--text-secondary);
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .tech-table tr:last-child td { border-bottom: none; }
+  .tech-table td:first-child { color: var(--text-primary); font-weight: 500; width: 180px; }
+  .tech-table td code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--accent);
+    background: rgba(200,245,69,0.06);
+    padding: 1px 5px; border-radius: 3px;
+  }
+
+  /* RISK TABLE */
+  .risk-row { display: grid; grid-template-columns: 1fr 80px 80px; gap: 1px; margin-bottom: 1px; }
+  .risk-row:first-child { background: var(--bg3); border-radius: 8px 8px 0 0; }
+  .risk-cell { background: var(--bg2); padding: 12px 16px; font-size: 13px; color: var(--text-secondary); }
+  .risk-cell.head { background: var(--bg3); color: var(--text-muted); font-family: 'DM Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .risk-cell:first-child { color: var(--text-primary); }
+  .risk-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'DM Mono', monospace; }
+  .risk-hi { background: rgba(245,80,80,0.12); color: #F55050; }
+  .risk-med { background: rgba(245,166,35,0.12); color: var(--accent3); }
+  .risk-lo { background: rgba(200,245,69,0.10); color: var(--accent); }
+
+  /* TIMELINE */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: grid; grid-template-columns: 120px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); padding-top: 2px; }
+  .tl-content-title { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; color: var(--text-primary); margin-bottom: 4px; }
+  .tl-content-desc { font-size: 13px; color: var(--text-secondary); }
+
+  /* INFO BOX */
+  .info-box {
+    background: rgba(123,110,246,0.06);
+    border: 1px solid rgba(123,110,246,0.18);
+    border-radius: 10px; padding: 16px 20px;
+    font-size: 13px; color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+  .info-box strong { color: var(--accent2); font-weight: 500; }
+
+  .warn-box {
+    background: rgba(245,166,35,0.06);
+    border: 1px solid rgba(245,166,35,0.18);
+    border-radius: 10px; padding: 16px 20px;
+    font-size: 13px; color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+  .warn-box strong { color: var(--accent3); font-weight: 500; }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  /* PRINT */
+  @media print {
+    .site-header, .sidebar { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    .main { padding: 24px; }
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .hero, .main { padding: 32px 24px; }
+    .site-header { padding: 0 24px; }
+    .header-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    BrandRep.io
+  </div>
+  <div class="header-meta">
+    <div class="status-pill"><span></span> V1 — Internal Draft</div>
+    <span>PRD · April 2025</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-label">Product Requirement Document</div>
+  <h1>BrandRep<em>.io</em><br/>Influencer Discovery Platform</h1>
+  <p class="hero-sub">Version 1 scope — an internal tool for BrandRep's team to discover, enrich, filter, and review LinkedIn influencers for client brands.</p>
+  <div class="meta-grid">
+    <div class="meta-item">
+      <label>App URL</label>
+      <value class="accent">app.brandrep.io</value>
+    </div>
+    <div class="meta-item">
+      <label>Version</label>
+      <value>V1 — Internal Tool</value>
+    </div>
+    <div class="meta-item">
+      <label>Target Delivery</label>
+      <value class="purple">6 April 2025</value>
+    </div>
+    <div class="meta-item">
+      <label>Platform Scope</label>
+      <value>LinkedIn only</value>
+    </div>
+    <div class="meta-item">
+      <label>Document Status</label>
+      <value>Draft — Pending Client Sign-off</value>
+    </div>
+  </div>
+</section>
+
+<!-- BODY -->
+<div class="layout">
+
+  <!-- SIDEBAR NAV -->
+  <nav class="sidebar">
+    <div class="nav-section">
+      <div class="nav-section-label">Overview</div>
+      <a href="#overview" class="nav-link"><span class="num">01</span> Purpose & Goals</a>
+      <a href="#users" class="nav-link"><span class="num">02</span> Users & Access</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Features</div>
+      <a href="#auth" class="nav-link"><span class="num">03</span> Authentication</a>
+      <a href="#dashboard" class="nav-link"><span class="num">04</span> Dashboard</a>
+      <a href="#brand" class="nav-link"><span class="num">05</span> Brand Creation</a>
+      <a href="#discovery" class="nav-link"><span class="num">06</span> Influencer Discovery</a>
+      <a href="#review" class="nav-link"><span class="num">07</span> Review & Approval</a>
+      <a href="#share" class="nav-link"><span class="num">08</span> Share Feature</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Technical</div>
+      <a href="#tech" class="nav-link"><span class="num">09</span> Tech Stack</a>
+      <a href="#risks" class="nav-link"><span class="num">10</span> Risks & Notes</a>
+      <a href="#timeline" class="nav-link"><span class="num">11</span> Timeline</a>
+      <a href="#oos" class="nav-link"><span class="num">12</span> Out of Scope</a>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- 01 PURPOSE -->
+    <section class="section" id="overview">
+      <div class="section-header">
+        <div class="section-num">01 — Purpose & Goals</div>
+        <h2>What We're Building</h2>
+        <p class="section-desc">A high-level description of the product and its intended outcome for V1.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📌 Product Summary</div>
+        <div class="card-body">
+          <p>BrandRep.io is a web application (not a marketing website) that serves as an internal productivity tool for BrandRep's team. Its core purpose is to automate the process of finding, enriching, filtering, and reviewing social media influencers for client brands.</p>
+          <p>In V1, the platform focuses exclusively on LinkedIn influencer discovery. The tool is used internally by BrandRep employees — not by their end clients directly — though a limited public-facing review link will be available for client collaboration.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 V1 Goals</div>
+        <div class="card-body">
+          <p><strong style="color:var(--text-primary)">1.</strong> Allow BrandRep's internal team to create and manage brand/project profiles.</p>
+          <p><strong style="color:var(--text-primary)">2.</strong> Automate LinkedIn influencer discovery using Google search + LLM-generated queries.</p>
+          <p><strong style="color:var(--text-primary)">3.</strong> Enrich discovered profiles with publicly available data.</p>
+          <p><strong style="color:var(--text-primary)">4.</strong> Apply automated filters based on brand criteria to surface ideal candidates.</p>
+          <p><strong style="color:var(--text-primary)">5.</strong> Enable manual accept/reject review by internal team and optionally by clients via a shared link.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 02 USERS -->
+    <section class="section" id="users">
+      <div class="section-header">
+        <div class="section-num">02 — Users & Access</div>
+        <h2>Who Uses This App</h2>
+        <p class="section-desc">Two distinct user types with different levels of access.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="tag">Authenticated</span> &nbsp; BrandRep Internal Team</div>
+        <div class="card-body">
+          <p>The primary users of the platform. Must log in to access all features. Can create brands, trigger influencer discovery, and review/approve/reject influencer profiles.</p>
+          <p>Access level: Full access to all authenticated pages and actions.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="tag orange">Public Link</span> &nbsp; BrandRep's Clients (External)</div>
+        <div class="card-body">
+          <p>BrandRep's clients do not create accounts or log in. Instead, they receive a unique, unguessable share URL generated by the internal team. Via this link, they can view the influencer review board and accept/reject individual profiles.</p>
+          <p>Access level: Read + accept/reject only. No access to any other part of the app.</p>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>Note:</strong> In V1, there is no client-facing login or account management. BrandRep's clients interact with the platform exclusively through the shareable public URL.
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 03 AUTH -->
+    <section class="section" id="auth">
+      <div class="section-header">
+        <div class="section-num">03 — Authentication</div>
+        <h2>Sign In / Sign Up</h2>
+        <p class="section-desc">The entry point for all authenticated users.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Authentication Screen</div>
+        <div class="card-body">
+          <p>The app is hosted at <code style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);background:rgba(200,245,69,0.06);padding:1px 5px;border-radius:3px;">app.brandrep.io</code>. Unauthenticated users landing on this domain are shown the authentication screen.</p>
+          <p>Supported auth methods:</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Email + Password</strong> — standard username/password sign in and sign up.</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Magic Link</strong> — passwordless login via email link.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Auth Provider</div>
+        <div class="card-body">
+          <p>Authentication is powered by <strong style="color:var(--text-primary)">Supabase's built-in auth system</strong>, including its built-in email sending capability.</p>
+          <p>The frontend communicates with Supabase directly for authentication only. All other data (brands, influencers, jobs) is fetched exclusively through the Python backend API — not through direct Supabase data access from the frontend.</p>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <strong>Supabase Email Limit:</strong> Supabase's built-in email service has a rate limit of approximately 4 emails/hour on the free tier. This is acceptable for V1 given the small internal team size.
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 04 DASHBOARD -->
+    <section class="section" id="dashboard">
+      <div class="section-header">
+        <div class="section-num">04 — Dashboard</div>
+        <h2>Main App Dashboard</h2>
+        <p class="section-desc">The home screen after login. Lists all created brands/projects.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Dashboard Requirements</div>
+        <div class="card-body">
+          <p>After a successful login, the user is taken to the main dashboard. This page:</p>
+          <p>→ &nbsp;Lists all brands/projects the internal team has created.</p>
+          <p>→ &nbsp;Each brand is shown as a clickable card or list item.</p>
+          <p>→ &nbsp;Clicking a brand navigates to that brand's Work Area.</p>
+          <p>→ &nbsp;The primary CTA on the dashboard is a <strong style="color:var(--text-primary)">"Create Brand / Project"</strong> button.</p>
+          <p>→ &nbsp;Multiple brands can exist simultaneously. There is no limit in V1.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 05 BRAND CREATION -->
+    <section class="section" id="brand">
+      <div class="section-header">
+        <div class="section-num">05 — Brand Creation</div>
+        <h2>Creating a Brand / Project</h2>
+        <p class="section-desc">The onboarding flow for setting up a new brand profile.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Creation Flow</div>
+        <div class="card-body">
+          <p>Clicking "Create Brand" opens a modal or begins an onboarding flow where the user fills in structured information about the brand.</p>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="flow-step done">
+          <div class="flow-dot"></div>
+          <div class="flow-title">Step 1 — Brand Domain</div>
+          <div class="flow-desc">User enters the brand's domain name (e.g. <code style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);">acmecorp.com</code>). Required field.</div>
+        </div>
+        <div class="flow-step done">
+          <div class="flow-dot"></div>
+          <div class="flow-title">Step 2 — Brand Context</div>
+          <div class="flow-desc">User fills in structured information about the brand. Fields are derived from an existing client-provided PDF and broken into individual labelled text areas (not one giant text block). Balance between structure (good for the backend/LLM) and open-ended input (good for the user). See note below.</div>
+        </div>
+        <div class="flow-step done">
+          <div class="flow-dot"></div>
+          <div class="flow-title">Step 3 — Influencer Filters</div>
+          <div class="flow-desc">User specifies the filtering criteria for this brand's influencer search — e.g. follower count range, target geographies, content categories, exclusion rules (e.g. naming preferences). Both programmatic filters and LLM-interpretable criteria are collected here.</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot"></div>
+          <div class="flow-title">Step 4 — Submit</div>
+          <div class="flow-desc">User clicks Create / Submit. All data is saved to the database. User is taken to the brand's Work Area.</div>
+        </div>
+      </div>
+
+      <br/>
+      <div class="info-box">
+        <strong>Pending Clarification:</strong> The exact fields for brand context and influencer filter criteria will be defined based on the client-provided PDF (to be shared by the mentor). The dev should design the form to accommodate structured text areas per logical category of information rather than a single large text box.
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 06 DISCOVERY -->
+    <section class="section" id="discovery">
+      <div class="section-header">
+        <div class="section-num">06 — Influencer Discovery</div>
+        <h2>The Core Feature</h2>
+        <p class="section-desc">A multi-phase backend job triggered when a user clicks "Find Influencers" inside a brand's Work Area.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Brand Work Area</div>
+        <div class="card-body">
+          <p>Each brand has its own dedicated work area. For a newly created brand with no influencers yet, the area shows:</p>
+          <p>→ &nbsp;A platform selector (currently only LinkedIn is active; designed to accommodate Instagram, TikTok, etc. in future).</p>
+          <p>→ &nbsp;A prominent <strong style="color:var(--text-primary)">"Find Influencers"</strong> button.</p>
+          <p>→ &nbsp;Empty state indicating no influencers have been discovered yet.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Platform Support — V1</div>
+        <div class="card-body">
+          <p><span class="tag">Active</span> &nbsp;<strong style="color:var(--text-primary)">LinkedIn</strong> — auto-selected by default.</p>
+          <p style="margin-top:8px;"><span class="tag red">Not in V1</span> &nbsp;<strong style="color:var(--text-secondary)">Instagram</strong> — planned for a future release.</p>
+          <p><span class="tag red">Not in V1</span> &nbsp;<strong style="color:var(--text-secondary)">TikTok</strong> — future roadmap.</p>
+          <p style="margin-top:8px;color:var(--text-secondary);font-size:13px;">The UI must be designed generically enough to add new platforms without a redesign.</p>
+        </div>
+      </div>
+
+      <br/>
+      <p style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:var(--text-primary);margin-bottom:16px;">The 3-Phase Backend Job</p>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">When the user clicks "Find Influencers", the frontend calls the backend API. The backend immediately returns a job ID and offloads the work to a background process. The job runs in three sequential phases:</p>
+
+      <div class="phase-block">
+        <div class="phase-header">
+          <span class="phase-num">Phase 01</span>
+          <span class="phase-title">Discovery — Find LinkedIn Profile URLs</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Use an LLM to generate multiple distinct Google search queries based on the brand context provided during brand creation.</li>
+            <li>Apply Google Search operators (site:linkedin.com/in/, inurl:, exact match operators) to target LinkedIn profiles specifically.</li>
+            <li>Execute each query and retrieve multiple pages of results (target: 3–5 pages per query; exact count to be determined).</li>
+            <li>From all returned URLs, filter to retain only LinkedIn individual profile pages (not company pages, posts, or groups).</li>
+            <li>Result: a raw list of hundreds to potentially thousands of LinkedIn profile URLs.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-block">
+        <div class="phase-header">
+          <span class="phase-num">Phase 02</span>
+          <span class="phase-title">Enrichment — Collect Profile Data</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>For each discovered profile URL, use a headless browser-based crawler to visit the page and extract profile information.</li>
+            <li>Data points to collect are defined by the client-provided PDF (to be shared). Examples include: name, headline, follower count, connection count, location, bio, email (if publicly visible), current employer.</li>
+            <li>In V1, email collection is limited to emails that are explicitly visible on the public LinkedIn profile page. No third-party email lookup services (Hunter.io, Apollo.io, Clay.com) are used in V1.</li>
+            <li>All enriched data is stored in the database against each profile.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-block">
+        <div class="phase-header">
+          <span class="phase-num">Phase 03</span>
+          <span class="phase-title">Filtering — Apply Brand Criteria</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Apply the filtering criteria defined during brand creation to the enriched profile list.</li>
+            <li><strong style="color:var(--text-primary)">Critical rule:</strong> Filters are applied sequentially — one at a time — not in parallel.</li>
+            <li><strong style="color:var(--text-primary)">Critical rule:</strong> Cheapest filters run first. Programmatic filters (e.g. follower count range) are applied before LLM-based filters (e.g. "exclude profiles that appear to be from India") to minimise LLM API cost.</li>
+            <li>Each filtering pass reduces the total profile count before the next, more expensive filter runs.</li>
+            <li>Result: a curated list of influencer profiles that meet the brand's criteria, saved to the database with a "selected" status.</li>
+          </ul>
+        </div>
+      </div>
+
+      <br/>
+      <div class="card">
+        <div class="card-title">Job Progress UI</div>
+        <div class="card-body">
+          <p>While the backend job runs, the frontend displays real-time progress to the user:</p>
+          <p>→ &nbsp;Current phase (Phase 1 / 2 / 3).</p>
+          <p>→ &nbsp;Number of profiles discovered/enriched so far.</p>
+          <p>→ &nbsp;Overall job status: Pending → Running → Completed.</p>
+          <p>→ &nbsp;Implementation: <strong style="color:var(--text-primary)">HTTP polling</strong> — the frontend calls a status API endpoint every ~2 seconds. No WebSockets or SSE required for V1.</p>
+          <p>→ &nbsp;The user does not need to stay on the page. They can close the browser and return later to see the completed results.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 07 REVIEW -->
+    <section class="section" id="review">
+      <div class="section-header">
+        <div class="section-num">07 — Review & Approval</div>
+        <h2>Manual Influencer Review</h2>
+        <p class="section-desc">After the backend job completes, the brand's work area shows the curated influencer list for manual human review.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Three-List Review Board</div>
+        <div class="card-body">
+          <p>Influencer profiles are organised into three distinct lists:</p>
+          <p><span class="tag">List 1</span> &nbsp;<strong style="color:var(--text-primary)">Unreviewed</strong> — Profiles not yet manually evaluated by the internal team.</p>
+          <p style="margin-top:8px;"><span class="tag red">List 2</span> &nbsp;<strong style="color:var(--text-primary)">Rejected</strong> — Profiles manually dismissed.</p>
+          <p style="margin-top:8px;"><span class="tag purple">List 3</span> &nbsp;<strong style="color:var(--text-primary)">Approved</strong> — Profiles manually greenlit for the client.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Actions per Profile</div>
+        <div class="card-body">
+          <p>Each profile card in the Unreviewed list has two actions:</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Approve</strong> — moves the profile to the Approved list.</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Reject</strong> — moves the profile to the Rejected list.</p>
+          <p>Rejected profiles are not deleted. They remain in the Rejected list and are visible for audit purposes.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Profile Information Display</div>
+        <div class="card-body">
+          <p>Each profile card should display the enriched data collected in Phase 2. At minimum:</p>
+          <p>→ &nbsp;Name, headline/title, LinkedIn profile URL.</p>
+          <p>→ &nbsp;Follower / connection count.</p>
+          <p>→ &nbsp;Location, current employer.</p>
+          <p>→ &nbsp;Email (if available).</p>
+          <p>→ &nbsp;Any other fields collected during enrichment (to be finalized after PDF review).</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 08 SHARE -->
+    <section class="section" id="share">
+      <div class="section-header">
+        <div class="section-num">08 — Share Feature</div>
+        <h2>Shareable Public Review Link</h2>
+        <p class="section-desc">Allows BrandRep to share the influencer review board with their clients without requiring account creation.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">How It Works</div>
+        <div class="card-body">
+          <p>The brand's work area has a <strong style="color:var(--text-primary)">"Share"</strong> button. Clicking it generates and copies a unique URL to the clipboard.</p>
+          <p>The URL contains a long, randomly generated UID (not a sequential database ID), making it practically impossible to guess. Example format:</p>
+          <p><code style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);background:rgba(200,245,69,0.06);padding:3px 8px;border-radius:4px;display:inline-block;margin-top:4px;">app.brandrep.io/review/a3f8c2d1-9b47-4e2a-b8f3-...</code></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Public Review Page Requirements</div>
+        <div class="card-body">
+          <p>Anyone with the URL can access the page without logging in. The page shows:</p>
+          <p>→ &nbsp;All three lists (Unreviewed, Approved, Rejected) in a read + action view.</p>
+          <p>→ &nbsp;Visitors can accept or reject profiles, and those actions update the database immediately.</p>
+          <p>→ &nbsp;No destructive actions are available (no delete, no data export, no access to other brands).</p>
+          <p>→ &nbsp;The backend API endpoint that serves this page and accepts accept/reject actions does not require authentication.</p>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <strong>Accepted Risk:</strong> Because the link is unauthenticated, anyone who obtains the URL can take accept/reject actions. This is mitigated by the unguessable UID in the URL. In a future version, client login will replace this mechanism, at which point the public link feature will be deprecated.
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 09 TECH STACK -->
+    <section class="section" id="tech">
+      <div class="section-header">
+        <div class="section-num">09 — Tech Stack</div>
+        <h2>Technology Decisions</h2>
+        <p class="section-desc">Agreed technology choices and infrastructure for V1.</p>
+      </div>
+
+      <table class="tech-table">
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Technology</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Frontend</td>
+            <td>Next.js (on Vercel)</td>
+            <td>Hosted at <code>app.brandrep.io</code>. DNS handled by mentor.</td>
+          </tr>
+          <tr>
+            <td>Backend</td>
+            <td>Python + FastAPI</td>
+            <td>Dockerized. Hosted on Railway (or equivalent). Lives at <code>backend.brandrep.io</code>.</td>
+          </tr>
+          <tr>
+            <td>Database</td>
+            <td>PostgreSQL via Supabase</td>
+            <td>All app data stored here. Frontend talks to Supabase for auth only — all other queries go through the Python backend.</td>
+          </tr>
+          <tr>
+            <td>Authentication</td>
+            <td>Supabase Auth</td>
+            <td>Email + Password and Magic Link. ~4 emails/hour limit acceptable for V1.</td>
+          </tr>
+          <tr>
+            <td>Background Jobs</td>
+            <td>TBD (Python async / lightweight task runner)</td>
+            <td>Must run as a persistent background process, not tied to the request lifecycle. Celery or a simpler alternative. To be decided.</td>
+          </tr>
+          <tr>
+            <td>Container Registry</td>
+            <td>GitHub Container Registry</td>
+            <td>Docker images pushed on each code change. Railway pulls and deploys.</td>
+          </tr>
+          <tr>
+            <td>CI/CD</td>
+            <td>GitHub Actions</td>
+            <td>Auto-build + deploy on push. Can be set up manually in Week 2.</td>
+          </tr>
+          <tr>
+            <td>Hosting (Backend)</td>
+            <td>Railway (to be confirmed)</td>
+            <td>Must support persistent Docker containers — NOT serverless. The background process must stay alive between requests.</td>
+          </tr>
+          <tr>
+            <td>Crawling</td>
+            <td>Headless browser (e.g. Playwright / Puppeteer)</td>
+            <td>Used in Phase 2 (enrichment). Tool choice TBD.</td>
+          </tr>
+          <tr>
+            <td>Search</td>
+            <td>Google Custom Search API</td>
+            <td>Used in Phase 1. Requires API key setup.</td>
+          </tr>
+          <tr>
+            <td>LLM</td>
+            <td>TBD (OpenAI / Anthropic / other)</td>
+            <td>Used for query generation (Phase 1) and subjective filtering (Phase 3).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <br/>
+      <div class="info-box">
+        <strong>Architecture Note:</strong> The frontend does NOT directly query the Supabase database for application data, even though Supabase supports it. All data — influencer lists, job statuses, brand info — is served through the Python FastAPI backend. Only authentication is handled directly via Supabase on the frontend.
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 10 RISKS -->
+    <section class="section" id="risks">
+      <div class="section-header">
+        <div class="section-num">10 — Risks & Open Questions</div>
+        <h2>Known Risks</h2>
+        <p class="section-desc">Items that need resolution or carry accepted risk into V1.</p>
+      </div>
+
+      <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+        <div class="risk-row">
+          <div class="risk-cell head">Risk</div>
+          <div class="risk-cell head">Severity</div>
+          <div class="risk-cell head">Status</div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-cell">LinkedIn may block or rate-limit the crawler. Profiles may be behind a login wall.</div>
+          <div class="risk-cell"><span class="risk-badge risk-hi">High</span></div>
+          <div class="risk-cell"><span class="risk-badge risk-med">Open</span></div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-cell">Unauthenticated share link — anyone with the URL can affect accept/reject state.</div>
+          <div class="risk-cell"><span class="risk-badge risk-med">Medium</span></div>
+          <div class="risk-cell"><span class="risk-badge risk-lo">Accepted</span></div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-cell">Brand context fields are undefined until the client PDF is reviewed.</div>
+          <div class="risk-cell"><span class="risk-badge risk-med">Medium</span></div>
+          <div class="risk-cell"><span class="risk-badge risk-med">Pending PDF</span></div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-cell">Influencer enrichment data fields are undefined until PDF is reviewed.</div>
+          <div class="risk-cell"><span class="risk-badge risk-med">Medium</span></div>
+          <div class="risk-cell"><span class="risk-badge risk-med">Pending PDF</span></div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-cell">Background job infrastructure choice (Railway + persistent container) needs research validation.</div>
+          <div class="risk-cell"><span class="risk-badge risk-lo">Low</span></div>
+          <div class="risk-cell"><span class="risk-badge risk-med">Open</span></div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-cell">LLM costs for Phase 3 filtering may be higher than expected at scale.</div>
+          <div class="risk-cell"><span class="risk-badge risk-lo">Low</span></div>
+          <div class="risk-cell"><span class="risk-badge risk-lo">Mitigated</span></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 11 TIMELINE -->
+    <section class="section" id="timeline">
+      <div class="section-header">
+        <div class="section-num">11 — Timeline</div>
+        <h2>Delivery Plan</h2>
+        <p class="section-desc">Proposed internal milestone plan leading to the April 6th delivery.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-date">Week 0<br/>Now</div>
+          <div>
+            <div class="tl-content-title">Scoping & Client Sign-off</div>
+            <div class="tl-content-desc">Share this PRD with the client. Get confirmation of scope, fields, and filters. Receive client PDF. Produce technical spec.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Week 1<br/>~Mar 30</div>
+          <div>
+            <div class="tl-content-title">Foundation + Core UI</div>
+            <div class="tl-content-desc">Authentication, Dashboard, Brand Creation form, Brand Work Area shell. Basic backend scaffolding (FastAPI, DB models, Supabase connection). Docker setup.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Week 2<br/>~Apr 6</div>
+          <div>
+            <div class="tl-content-title">V1 Deliverable — Full Discovery Flow</div>
+            <div class="tl-content-desc">Phase 1 (Discovery), Phase 2 (Enrichment), Phase 3 (Filtering) backend jobs. Job progress UI. Review board (3 lists, accept/reject). Share link generation and public review page.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Post V1</div>
+          <div>
+            <div class="tl-content-title">Instagram Support + Client Login</div>
+            <div class="tl-content-desc">Add Instagram as a second platform. Replace public share link with proper client login and access management. CI/CD automation.</div>
+          </div>
+        </div>
+      </div>
+
+      <br/>
+      <div class="warn-box">
+        <strong>Communication Expectation:</strong> If any deadline is at risk of slipping, it will be communicated as early as possible — before the deadline, not after. A 2–3 day buffer on the April 6th date is acceptable given the scope, but must be flagged proactively.
+      </div>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 12 OUT OF SCOPE -->
+    <section class="section" id="oos">
+      <div class="section-header">
+        <div class="section-num">12 — Out of Scope (V1)</div>
+        <h2>What's Not Being Built Yet</h2>
+        <p class="section-desc">Explicitly excluded from V1 to maintain a deliverable timeline.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Instagram integration</strong> — Platform UI is designed for it, but scraping/enrichment is not built.</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">TikTok, YouTube, or any other platform.</strong></p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Client accounts / login</strong> — Clients interact only via the public share link in V1.</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Third-party email enrichment</strong> (Hunter.io, Apollo.io, Clay.com) — only publicly visible emails are collected.</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Public-facing marketing website</strong> — only the web app is in scope.</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Billing, payments, or subscription management.</strong></p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Automated CI/CD pipeline</strong> — manual redeploy acceptable in V1, automation is Week 3+.</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">WebSocket or SSE-based real-time updates</strong> — HTTP polling is used for job status.</p>
+          <p>→ &nbsp;<strong style="color:var(--text-primary)">Role-based access control</strong> — all authenticated users have the same level of access in V1.</p>
+        </div>
+      </div>
+    </section>
+
+    <div style="height:48px;"></div>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span>BrandRep.io — Product Requirement Document · V1 Internal Draft</span>
+  <span>Generated April 2025 · Confidential</span>
+</footer>
+
+<script>
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('.section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3, rootMargin: '-60px 0px -60% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
